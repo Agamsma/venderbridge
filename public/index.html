@@ -41,12 +41,12 @@
       </div>
       <div class="field"><label>Email address</label><input id="lg-email" type="email" placeholder="you@company.com" autocomplete="email"></div>
       <div class="field">
-        <div class="pwline"><label style="margin:0">Password</label><a href="#" onclick="toast('Please contact your administrator to reset your password.');return false">Forgot password?</a></div>
+        <div class="pwline"><label style="margin:0">Password</label><a href="#" data-call="toast" data-a="Please contact your administrator to reset your password.">Forgot password?</a></div>
         <input id="lg-pass" type="password" placeholder="••••••••" autocomplete="current-password">
       </div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="doLogin()"><span id="lg-cta">Sign in</span>&nbsp;→</button>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" data-call="doLogin"><span id="lg-cta">Sign in</span>&nbsp;→</button>
       <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)" id="lg-switch">
-        Are you a vendor? <a href="#" class="linkish" onclick="toggleSignup();return false">Create an account</a>
+        Are you a vendor? <a href="#" class="linkish" data-call="toggleSignup">Create an account</a>
       </div>
     </div>
   </div>
@@ -64,7 +64,7 @@
       <div class="sb-user">
         <div class="ava" id="sb-ava"></div>
         <div style="flex:1;min-width:0"><b id="sb-name"></b><small id="sb-role"></small></div>
-        <button class="btn-ghost" style="color:#7e93ac;padding:6px" onclick="logout()" title="Sign out">
+        <button class="btn-ghost" style="color:#7e93ac;padding:6px" data-call="logout" title="Sign out">
           <svg class="icn" style="font-size:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
         </button>
       </div>
@@ -74,14 +74,14 @@
     <header class="topbar">
       <div class="searchbox">
         <svg class="icn" style="font-size:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-        <input id="global-search" placeholder="Search vendors, RFQs, POs, invoices…" oninput="onSearch(this.value)">
+        <input id="global-search" placeholder="Search vendors, RFQs, POs, invoices…" data-input="onSearch">
       </div>
       <div style="flex:1"></div>
-      <button class="tb-btn" onclick="toggleNotif(event)" title="Notifications">
+      <button class="tb-btn" data-call="toggleNotif" data-event title="Notifications">
         <svg class="icn" style="font-size:19px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
         <span class="ct" id="notif-ct">0</span>
       </button>
-      <button class="btn btn-dark btn-sm" id="cta-btn" onclick="go('rfq-new')" style="margin-left:6px"></button>
+      <button class="btn btn-dark btn-sm" id="cta-btn" style="margin-left:6px"></button>
     </header>
     <div class="content" id="main"></div>
   </div>
