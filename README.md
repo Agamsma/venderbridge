@@ -1,8 +1,12 @@
 # VendorBridge
 
-**Procurement & Vendor Management SaaS** — runs the full procurement lifecycle on one platform: vendors, RFQs, quotations, side-by-side comparison, approvals, and auto-generated purchase orders & GST invoices, with a complete audit trail and analytics.
+[![Setup check](https://github.com/Agamsma/venderbridge/actions/workflows/setup-check.yml/badge.svg)](https://github.com/Agamsma/venderbridge/actions/workflows/setup-check.yml)
 
-Built and maintained by **Agam Sharma**.
+**Procurement and vendor management in one app.** Vendors, RFQs, quotations, side-by-side comparison, approvals, and auto-generated purchase orders and GST invoices, with a full audit trail and analytics.
+
+![VendorBridge admin dashboard on a fresh install](docs/dashboard.png)
+
+Built and maintained by **Agam Sharma**. There is no public deployment yet; Docker gets it running locally in a few minutes. Both quick starts below run on every push in the [setup check](.github/workflows/setup-check.yml).
 
 ---
 
@@ -11,7 +15,7 @@ Built and maintained by **Agam Sharma**.
 | Layer    | Technology |
 |----------|------------|
 | Backend  | Node.js + Express (REST API) |
-| Database | MySQL 8 — raw, parameterised `mysql2` queries (no ORM) |
+| Database | MySQL 8, raw, parameterised `mysql2` queries (no ORM) |
 | Auth     | JWT (stateless) + bcrypt password hashing + role guards |
 | Security | helmet (CSP), CORS allow-list, rate limiting, input validation |
 | Frontend | Vanilla-JS SPA (no build step), hand-built SVG charts |
@@ -23,19 +27,19 @@ The approve → PO + invoice step runs inside a single MySQL **transaction**, an
 
 ## Features
 
-- **Role-based access** — Procurement Officer, Vendor, Manager/Approver, Admin. Each role gets a tailored workspace and a scoped API.
-- **Vendor self-registration** — vendors sign up themselves (always created as `vendor`); buyers/managers/admins are created internally by an admin.
-- **Vendor management** — directory with category, GST, contacts, rating, status; search & filter.
-- **RFQ lifecycle** — create an RFQ, invite vendors, collect quotations (state-guarded: quoting only while Open).
-- **Quotation comparison** — side-by-side matrix with lowest-price auto-highlight, sortable by price / delivery / rating.
-- **Approval workflow** — recommend → review → approve/reject; an approval **auto-generates a PO and a GST invoice in one transaction**.
-- **Documents** — POs & invoices with 18% GST; print and download as PDF; email + mark-paid actions.
-- **Activity log & notifications** — every meaningful action recorded for audit.
-- **Reports & analytics** — real spend trends (computed from invoices), pipeline, spend-by-vendor, vendor win-rate.
+- **Role-based access**: Procurement Officer, Vendor, Manager/Approver, Admin. Each role gets a tailored workspace and a scoped API.
+- **Vendor self-registration**: vendors sign up themselves (always created as `vendor`); buyers/managers/admins are created internally by an admin.
+- **Vendor management**: directory with category, GST, contacts, rating, status; search & filter.
+- **RFQ lifecycle**: create an RFQ, invite vendors, collect quotations (state-guarded: quoting only while Open).
+- **Quotation comparison**: side-by-side matrix with lowest-price auto-highlight, sortable by price / delivery / rating.
+- **Approval workflow**: recommend → review → approve/reject; an approval **auto-generates a PO and a GST invoice in one transaction**.
+- **Documents**: POs & invoices with 18% GST; print and download as PDF; email + mark-paid actions.
+- **Activity log & notifications**: every meaningful action recorded for audit.
+- **Reports & analytics**: real spend trends (computed from invoices), pipeline, spend-by-vendor, vendor win-rate.
 
 ---
 
-## Quick start (Docker — recommended)
+## Quick start (Docker, recommended)
 
 ```bash
 cp .env.example .env          # then edit: JWT_SECRET, ADMIN_*, DB_PASSWORD
@@ -49,7 +53,7 @@ This starts MySQL, waits until it is healthy, builds the schema, creates your ad
 ## Quick start (local Node)
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20+ (CI runs 24)
 - MySQL 8+ (or MariaDB 10.4+) running locally
 
 ```bash
@@ -64,7 +68,7 @@ ADMIN_NAME="Your Name" ADMIN_EMAIL="you@company.com" ADMIN_PASSWORD="secret123" 
 npm start                     # → http://localhost:4000
 ```
 
-> `npm run db:init` is safe to re-run — it only creates tables that don't exist.
+> `npm run db:init` is safe to re-run: it only creates tables that don't exist.
 > For a clean development reset: `mysql -e 'DROP DATABASE vendorbridge;' && npm run db:init`.
 
 ---
@@ -73,15 +77,15 @@ npm start                     # → http://localhost:4000
 
 VendorBridge ships with **no seeded users or business data**. Accounts come from three places:
 
-1. **Admin** — created once via `npm run create:admin` (or `ADMIN_*` in Docker).
-2. **Officers / Managers / Admins** — created by an admin in **Administration → User Management** (or `POST /api/users`).
-3. **Vendors** — self-register from the sign-in screen ("Create an account"). Public registration is **always** a `vendor` account; the role cannot be chosen by the client.
+1. **Admin**: created once via `npm run create:admin` (or `ADMIN_*` in Docker).
+2. **Officers / Managers / Admins**: created by an admin in **Administration → User Management** (or `POST /api/users`).
+3. **Vendors**: self-register from the sign-in screen ("Create an account"). Public registration is **always** a `vendor` account; the role cannot be chosen by the client.
 
 ---
 
 ## Security
 
-- Public registration cannot escalate privileges — role is forced to `vendor` server-side.
+- Public registration cannot escalate privileges: the role is forced to `vendor` server-side.
 - `JWT_SECRET` is required in production (the server refuses to start without a strong one).
 - `helmet` sets a strict Content-Security-Policy; CORS is configurable via `CORS_ORIGIN`.
 - Rate limiting: 30 auth attempts / 15 min, 240 API requests / min.
@@ -98,7 +102,7 @@ All `/api/*` routes except `auth/login` and `auth/register` require `Authorizati
 GET    /api/health                         # liveness
 GET    /api/ready                          # readiness (pings DB)
 
-POST   /api/auth/register                  # PUBLIC — always creates a vendor
+POST   /api/auth/register                  # PUBLIC, always creates a vendor
 POST   /api/auth/login
 GET    /api/auth/me
 GET    /api/bootstrap                       # role-scoped snapshot for the SPA

@@ -1,0 +1,75 @@
+name: Setup check
+
+# Runs both README quick starts end to end, so the setup steps stay true.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  JWT_SECRET: ci-only-secret-that-is-long-enough-123
+  ADMIN_NAME: CI Admin
+  ADMIN_EMAIL: admin@example.com
+  ADMIN_PASSWORD: ci-password-123
+
+jobs:
+  local-node:
+    name: Quick start (local Node + MySQL)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot" --health-interval 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install
+      - run: cp .env.example .env
+      - run: npm run db:init
+      - run: npm run create:admin
+      - name: Start and check health, readiness and login
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 30); do curl -sf localhost:4000/api/health && break; sleep 1; done
+          curl -sf localhost:4000/api/ready
+          curl -sf -X POST localhost:4000/api/auth/login -H 'Content-Type: application/json' \
+            -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASSWORD\"}" | grep -q token
+      - name: Screenshots for the README
+        run: |
+          npm install --no-save playwright@1.65.0
+          npx playwright install --with-deps chromium
+          node .github/scripts/screenshot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/*.png
+      - if: failure()
+        run: cat server.log
+
+  docker:
+    name: Quick start (Docker Compose)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Write .env from the example
+        run: |
+          cp .env.example .env
+          sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$JWT_SECRET|; s|^ADMIN_NAME=.*|ADMIN_NAME=$ADMIN_NAME|; s|^ADMIN_EMAIL=.*|ADMIN_EMAIL=$ADMIN_EMAIL|; s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$ADMIN_PASSWORD|; s|^DB_PASSWORD=.*|DB_PASSWORD=ci-root-pass|" .env
+      - run: docker compose up -d --build
+      - name: Check health, readiness and login
+        run: |
+          for i in $(seq 90); do curl -sf localhost:4000/api/ready && break; sleep 2; done
+          curl -sf localhost:4000/api/health
+          curl -sf -X POST localhost:4000/api/auth/login -H 'Content-Type: application/json' \
+            -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASSWORD\"}" | grep -q token
+      - if: failure()
+        run: docker compose logs
